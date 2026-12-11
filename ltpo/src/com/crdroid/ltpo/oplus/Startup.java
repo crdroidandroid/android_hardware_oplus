@@ -19,30 +19,35 @@ package com.crdroid.ltpo.oplus;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.os.UserManager;
+import android.os.UserHandle;
 import android.util.Log;
 
 public class Startup extends BroadcastReceiver {
 
     private static final String TAG = Startup.class.getSimpleName();
 
+    /* Avoids redoing the restore on BOOT_COMPLETED after LOCKED_BOOT_COMPLETED */
+    private static boolean sRestored;
+
     @Override
     public void onReceive(Context context, Intent intent) {
         final String action = intent != null ? intent.getAction() : null;
-        if (action == null) return;
-
-        UserManager um = context.getSystemService(UserManager.class);
-        if (um == null) {
-            Log.d(TAG, "User service not ready");
+        if (!Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action)
+                && !Intent.ACTION_BOOT_COMPLETED.equals(action)) {
             return;
         }
 
-        if (!um.isPrimaryUser()) {
-            Log.d(TAG, "Not running as the primary user");
+        if (UserHandle.myUserId() != UserHandle.USER_SYSTEM) {
+            Log.d(TAG, "Not running as the system user");
             return;
         }
+
+        if (sRestored) {
+            return;
+        }
+        sRestored = true;
 
         Log.d(TAG, "Restoring LTPO settings");
-        LTPOSettings.restoreLTPOSetting(context);
+        LtpoController.restore(context);
     }
 }

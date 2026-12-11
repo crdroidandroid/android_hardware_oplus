@@ -28,28 +28,12 @@
         android:icon="@drawable/ic_logo"
         android:label="@string/ltpo_title"
         android:defaultToDeviceProtectedStorage="true"
-        android:directBootAware="true"
-        android:theme="@style/Theme.SubSettingsBase.Expressive"
-        android:exported="true">
-
-        <activity
-            android:name=".LTPOSettingsActivity"
-            android:label="@string/ltpo_title"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="com.android.settings.action.IA_SETTINGS" />
-            </intent-filter>
-            <meta-data
-                android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.display" />
-            <meta-data
-                android:name="com.android.settings.summary"
-                android:resource="@string/ltpo_summary" />
-        </activity>
+        android:directBootAware="true">
 
         <receiver android:name=".Startup"
             android:exported="false">
             <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -60,10 +44,21 @@
             android:authorities="${applicationId}.androidx-startup"
             tools:replace="android:authorities"/>
 
+        <!-- LTPO switch injected into Settings > Display -->
+        <provider
+            android:name=".LtpoSwitchProvider"
+            android:authorities="com.crdroid.ltpo.oplus.switch"
+            android:permission="android.permission.WRITE_SECURE_SETTINGS"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+        </provider>
+
         <!-- Search Provider -->
         <provider
             android:name=".ConfigPanelSearchIndexablesProvider"
-            android:authorities="com.android.settings"
+            android:authorities="com.crdroid.ltpo.oplus.search"
             android:multiprocess="false"
             android:grantUriPermissions="true"
             android:permission="android.permission.READ_SEARCH_INDEXABLES"
