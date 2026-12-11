@@ -18,7 +18,9 @@
 
     <!-- LTPO -->
     <string name="ltpo_title">LTPO settings</string>
-    <string name="ltpo_summary">Allows panel to dynamically adjust refresh rate</string>
     <string name="ltpo_enabled_title">Enable LTPO features</string>
     <string name="ltpo_enabled_summary">Enables device-specific adaptive idle and frame rate features for improving efficiency</string>
+    <string name="ltpo_keywords">ltpo, adfr, adaptive, refresh rate, frame rate, idle, battery</string>
+    <string name="ltpo_error">Failed to change LTPO state</string>
+    <string name="display_settings_title">Display</string>
 </resources>
