@@ -16,33 +16,34 @@
 
 package com.crdroid.ltpo.oplus;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
+import android.util.Log;
+
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.FileReader;
+import java.io.IOException;
 
 public class Utils {
+    private static final String TAG = "LtpoUtils";
 
     /**
      * Write a string value to the specified file.
      * @param filename      The filename
      * @param value         The value
+     * @return              Whether the write succeeded
      */
-    public static void writeValue(String filename, String value) {
-        if (filename == null) {
-            return;
+    public static boolean writeValue(String filename, String value) {
+        if (filename == null || value == null) {
+            return false;
         }
-        try {
-            FileOutputStream fos = new FileOutputStream(new File(filename));
+        try (FileOutputStream fos = new FileOutputStream(new File(filename))) {
             fos.write(value.getBytes());
             fos.flush();
-            fos.close();
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
+            return true;
         } catch (IOException e) {
-            e.printStackTrace();
+            Log.e(TAG, "Failed to write " + filename, e);
+            return false;
         }
     }
 
@@ -50,39 +51,11 @@ public class Utils {
         if (filename == null) {
             return null;
         }
-        BufferedReader br = null;
-        String line = null;
-        try {
-            br = new BufferedReader(new FileReader(filename), 1024);
-            line = br.readLine();
+        try (BufferedReader br = new BufferedReader(new FileReader(filename), 1024)) {
+            return br.readLine();
         } catch (IOException e) {
             return null;
-        } finally {
-            if (br != null) {
-                try {
-                    br.close();
-                } catch (IOException e) {
-                    // ignore
-                }
-            }
         }
-        return line;
-    }
-
-    public static String getFileValue(String filename, String defValue) {
-        String fileValue = readLine(filename);
-        if (fileValue != null) {
-            return fileValue;
-        }
-        return defValue;
-    }
-
-    public static boolean getFileValueAsBoolean(String filename, boolean defValue) {
-        String fileValue = readLine(filename);
-        if (fileValue != null) {
-            return (fileValue.equals("0") ? false : true);
-        }
-        return defValue;
     }
 
     /**
