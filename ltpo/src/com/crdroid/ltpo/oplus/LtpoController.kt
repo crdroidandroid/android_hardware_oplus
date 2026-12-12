@@ -7,6 +7,7 @@ package com.crdroid.ltpo.oplus
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.SystemProperties
 import android.util.Log
 import androidx.preference.PreferenceManager
 
@@ -24,6 +25,8 @@ object LtpoController {
 
     private const val MIN_FPS_ENABLED = "1"
     private const val MIN_FPS_DISABLED = "120"
+
+    private const val PROP_IDLE_TIMER_DISABLED = "sys.surface_flinger.idle_timer_disabled"
 
     val isSupported: Boolean
         get() = Utils.fileWritable(FILE_LTPO)
@@ -65,6 +68,11 @@ object LtpoController {
         }
         if (Utils.fileWritable(FILE_MIN_FPS)) {
             Utils.writeValue(FILE_MIN_FPS, if (enabled) MIN_FPS_ENABLED else MIN_FPS_DISABLED)
+        }
+        try {
+            SystemProperties.set(PROP_IDLE_TIMER_DISABLED, if (enabled) "1" else "0")
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "Failed to set $PROP_IDLE_TIMER_DISABLED", e)
         }
         return true
     }
