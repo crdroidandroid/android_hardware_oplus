@@ -8,6 +8,7 @@ package com.crdroid.ltpo.oplus
 import android.os.Binder
 import android.os.Bundle
 import android.os.Process
+import android.os.UserHandle
 import com.android.settingslib.drawer.EntriesProvider
 import com.android.settingslib.drawer.EntryController
 import com.android.settingslib.drawer.ProviderSwitch
@@ -18,7 +19,7 @@ class LtpoSwitchProvider : EntriesProvider() {
     override fun createEntryControllers(): List<EntryController> = listOf(LtpoSwitchController())
 
     override fun call(method: String, uriString: String?, extras: Bundle?): Bundle? {
-        if (Binder.getCallingUid() != Process.SYSTEM_UID) {
+        if (UserHandle.getAppId(Binder.getCallingUid()) != Process.SYSTEM_UID) {
             throw SecurityException("Only Settings may access LTPO switch")
         }
         if (!LtpoController.isSupported &&
