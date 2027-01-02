@@ -8,6 +8,7 @@ package com.crdroid.ltpo.oplus
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.SystemProperties
+import android.os.UserHandle
 import android.util.Log
 import androidx.preference.PreferenceManager
 
@@ -29,7 +30,7 @@ object LtpoController {
     private const val PROP_IDLE_TIMER_DISABLED = "sys.surface_flinger.idle_timer_disabled"
 
     val isSupported: Boolean
-        get() = Utils.fileWritable(FILE_LTPO)
+        get() = UserHandle.myUserId() == UserHandle.USER_SYSTEM && Utils.fileWritable(FILE_LTPO)
 
     val isEnabled: Boolean
         get() = readConfig() != CONFIG_DISABLED
